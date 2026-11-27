@@ -6,17 +6,16 @@
    refuse aussi un fichier identique dans deux dépôts qui ne porte PAS cet en-tête — c'est
    ainsi qu'une copie neuve se déclare au lieu de dériver en silence. */
 /*
- * THE NODE FLOOR: .nvmrc NEVER PINS A NODE.JS BELOW THE LAST SECURITY FIX (27 November 2026).
+ * THE NODE FLOOR: .nvmrc NEVER PINS A NODE.JS BELOW THE LAST SECURITY FIX (11 November 2026).
  *
  * The gap: the Node.js July 2026 security release fixes the 26.x line in one patch version
- * (three High advisories among others: CVE-2026-56846, CVE-2026-56848, CVE-2026-58043), and
- * later 26.x security releases (26.12.1 on 21 October 2026, 26.13.1 on 11 November 2026) fix
- * more; the five repositories of the family pinned a release before them in .nvmrc. Nothing in the suite read that file, so `npm test` was
+ * (three High advisories among others: CVE-2026-56846, CVE-2026-56848, CVE-2026-58043), and the five repositories of the family still pinned
+ * the release before it in .nvmrc. Nothing in the suite read that file, so `npm test` was
  * green on a runtime with known holes, in all five.
  *
  * What this witness does: it reads THIS repository's own .nvmrc, parses it as
  * major.minor.patch, and compares the three numbers one by one (never as text: "26.10.0"
- * sits above "26.5.1"). A pin below the fixed version fails. So does a missing file and a
+ * sits above "26.5.1"; "26.13.1" sits above both). A pin below the fixed version fails. So does a missing file and a
  * value that is not a plain version ("26", "lts/*"): a floor that cannot be read is not a
  * floor. The message names the fixed version and the advisory.
  *
@@ -36,7 +35,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The last release of the 26.x line that is a security release (26.13.1, 11 November 2026); it carries the July 2026 fixes too. */
+/** The last security release of the 26.x line (v26.13.1, 2026-11-11), which carries the July 2026 fixes and the later ones. */
 const FIXED_IN = "26.13.1";
 const ADVISORY = "https://nodejs.org/en/blog/vulnerability/july-2026-security-releases";
 
@@ -60,7 +59,7 @@ export function isBelow(a: Version, b: Version): boolean {
 
 /** Why the .nvmrc of `dir` does not meet the floor, or null when it does. */
 export function nvmrcProblem(dir: string): string | null {
-  const why = `Node.js ${FIXED_IN} is the last 26.x security release (it carries the July 2026 fixes): ${ADVISORY}`;
+  const why = `Node.js ${FIXED_IN} is the last 26.x security release (2026-11-11) and carries the July 2026 security fixes: ${ADVISORY}`;
   let raw: string;
   try {
     raw = readFileSync(join(dir, ".nvmrc"), "utf8");
@@ -83,12 +82,12 @@ test("the floor check says no to every pin below the fix, to a missing file and 
   try {
     const pin = (text: string) => { writeFileSync(join(d, ".nvmrc"), text); return nvmrcProblem(d); };
 
-    for (const bad of ["26.13.0\n", "26.12.1\n", "26.5.1\n", "26.4.9\n", "26.0.0", "25.9.9\n", "24.15.3\n", "v26.13.0\n"]) {
+    for (const bad of ["26.13.0\n", "26.5.1\n", "26.5.0\n", "26.4.9\n", "26.0.0", "25.9.9\n", "24.15.3\n", "v26.13.0\n"]) {
       const problem = pin(bad);
       assert.ok(problem?.includes("below"), `${JSON.stringify(bad)} is below the fix and must be refused: ${problem}`);
-      assert.ok(problem?.includes(FIXED_IN) && problem.includes(ADVISORY), "the message names the fixed version and the advisory");
+      assert.ok(problem?.includes(FIXED_IN) && problem.split(": ").at(-1) === ADVISORY,"the message names the fixed version and the advisory");
     }
-    for (const bad of ["26\n", "26.5\n", "lts/*\n", "latest\n", "", "\n", "26.5.x\n", "26.5.1-rc.1\n"]) {
+    for (const bad of ["26\n", "26.5\n", "lts/*\n", "latest\n", "", "\n", "26.5.x\n", "26.13.1-rc.1\n"]) {
       const problem = pin(bad);
       assert.ok(problem?.includes("not a plain"), `${JSON.stringify(bad)} cannot be read as a version and must be refused: ${problem}`);
     }
