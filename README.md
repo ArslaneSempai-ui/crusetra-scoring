@@ -37,7 +37,15 @@ your machine.
 
 ## Requirements
 
-Node 24 or newer, on **macOS or Linux**. Windows has not been tested and is not claimed.
+The floor is Node 24 (`engines` in `package.json`). The suite ran green on **Linux, macOS and
+Windows**, each on Node 24 and Node 26, in the workflow `.github/workflows/tests.yml`: see the
+[run on main](https://github.com/ArslaneSempai-ui/crusetra-scoring/actions/runs/38153262515),
+whose Windows jobs are
+[Node 24](https://github.com/ArslaneSempai-ui/crusetra-scoring/actions/runs/38153262515/job/114510913014)
+and
+[Node 26](https://github.com/ArslaneSempai-ui/crusetra-scoring/actions/runs/38153262515/job/114510913004).
+Only those three systems and those two Node versions were run, and `src/readme-platforms.test.ts`
+keeps the systems and Node versions named here equal to that workflow's matrix.
 
 ## What leaves your machine
 
@@ -61,8 +69,16 @@ reports are verified against the same public key, [`cle-publique.pem`](cle-publi
 with `npm run verify`.
 
 <!-- figures:tests -->
-**146 tests** across 22 files, counted by running the suite rather than typed here.
+**154 tests** across 25 files, counted by running the suite rather than typed here.
 <!-- /figures:tests -->
+
+## What is public, what is private
+
+The figures stay public: `releve-public.json`, its signature and `RELEVE-PUBLIC.md`. The only labelled dossiers left public are in `src/echantillons/dossiers-20.json`: 20 dossiers, every family at least once, drawn by a fixed rule written at the top of the file (rank by the SHA-256 of a seed and the dossier id), never hand-picked.
+
+The full labelled dossier set (`src/dossiers-etiquetes.json`) is private since this change. Its recorded SHA-256 is `fb3762798a757e020570a2680179c9054d53abec17aafeec0a43d4af38d9f63f`, from the private folder's `MANIFEST.txt`. Earlier versions remain in the git history of this repository.
+
+A holder of the private folder runs the full tests with `CRUSETRA_JEUX=/path/to/crusetra-jeux/crusetra-scoring npm test` (default: `../crusetra-jeux/crusetra-scoring`); the seal then recomputes. Without it the tests that read the set are skipped with a named reason.
 
 ## Licence
 
