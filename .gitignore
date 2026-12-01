@@ -3,3 +3,10 @@ data/
 .DS_Store
 cle-privee.pem
 *.key
+
+# Secrets: no environment file and no private key is ever committed (security audit 2026-11-29)
+.env
+.env.*
+!.env.example
+*.pem
+!cle-publique.pem
